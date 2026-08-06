@@ -1,9 +1,9 @@
-<script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRoute, useData } from 'vitepress'
+<script setup lang="ts">
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useData } from 'vitepress'
+import { highlightMatch } from '../lib/search'
 
-const route = useRoute()
-const { pages } = useData()
+const { isDark } = useData()
 
 const commands = ref([
   // Navigation commands
@@ -41,9 +41,6 @@ const commands = ref([
 
 const searchQuery = ref('')
 const selectedIndex = ref(0)
-const isOpen = ref(true)
-
-const routeData = useRoute()
 
 const filteredCommands = computed(() => {
   if (!searchQuery.value.trim()) {
@@ -78,8 +75,7 @@ function setLanguage(lang: string) {
 }
 
 function toggleTheme() {
-  // This would trigger theme toggle
-  console.log('Toggle theme')
+  isDark.value = !isDark.value
   close()
 }
 
@@ -107,9 +103,31 @@ function toggleDemo() {
 }
 
 function close() {
-  isOpen.value = false
   searchQuery.value = ''
   selectedIndex.value = 0
+}
+
+const groupedCommands = computed(() => {
+  const groups: Record<string, typeof commands.value> = {}
+  filteredCommands.value.forEach(cmd => {
+    if (!groups[cmd.category]) groups[cmd.category] = []
+    groups[cmd.category].push(cmd)
+  })
+  return Object.entries(groups).map(([name, cmds]) => ({ name, commands: cmds }))
+})
+
+const categoryOffsets = computed(() => {
+  const offsets: Record<string, number> = {}
+  let i = 0
+  for (const group of groupedCommands.value) {
+    offsets[group.name] = i
+    i += group.commands.length
+  }
+  return offsets
+})
+
+function globalIndex(categoryName: string, index: number): number {
+  return (categoryOffsets.value[categoryName] ?? 0) + index
 }
 
 function executeCommand(cmd: any) {
@@ -220,41 +238,6 @@ onUnmounted(() => {
   </div>
 </template>
 
-<script>
-function globalIndex(categoryName: string, index: number): number {
-  // This would need to be computed based on the actual structure
-  // For now, we'll use a simple approach
-  const categories = ['Navigation', 'Language', 'Theme', 'Search', 'External', 'Utility', 'Demo']
-  const categoryIndex = categories.indexOf(categoryName)
-  if (categoryIndex === -1) return index
-  
-  let offset = 0
-  for (let i = 0; i < categoryIndex; i++) {
-    const cat = commands.value.find(c => c.category === categories[i])
-    // This is simplified - in reality we'd compute properly
-  }
-  return offset + index
-}
-
-function groupedCommands() {
-  const groups: Record<string, typeof commands.value> = {}
-  filteredCommands.value.forEach(cmd => {
-    if (!groups[cmd.category]) groups[cmd.category] = []
-    groups[cmd.category].push(cmd)
-  }
-  return Object.entries(groups).map(([name, commands]) => ({ name, commands }))
-}
-
-function highlightMatch(text: string, term: string): string {
-  if (!term.trim()) return text
-  const regex = new RegExp(`(${escapeRegExp(term)})`, 'gi')
-  return text.replace(regex, '<mark>$1</mark>')
-}
-
-function escapeRegExp(string: string): string {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-</script>
 
 <style scoped>
 .command-results {
@@ -380,91 +363,52 @@ function escapeRegExp(string: string): string {
   color: var(--vp-c-text-2);
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis.
-}
+   text-overflow: ellipsis;}
 
 .command-description mark {
   background: var(--vp-c-brand-soft);
   color: var(--vp-c-brand-1);
   padding: 0 2px;
-  border-radius: 2px.
-}
+   border-radius: 2px;}
 
 .command-meta {
   display: flex;
   align-items: center;
-  gap: 8px.
-  flex-shrink: 0.
-}
+   gap: 8px;   flex-shrink: 0;}
 
 .command-shortcut {
-  font-size: 10px.
-  font-family: var(--font-mono).
-  font-weight: 600.
-  padding: 2px 6px.
-  background: rgba(255, 255, 255, 0.05).
-  border: 1px solid var(--vp-c-divider).
-  border-radius: 4px.
-  color: var(--vp-c-text-3).
-}
+   font-size: 10px;   font-family: var(--font-mono);   font-weight: 600;   padding: 2px 6px;   background: rgba(255, 255, 255, 0.05);   border: 1px solid var(--vp-c-divider);   border-radius: 4px;   color: var(--vp-c-text-3);}
 
 .command-category-tag {
-  font-size: 9px.
-  font-family: var(--font-mono).
-  font-weight: 500.
-  padding: 2px 6px.
-  border-radius: 3px.
-  background: var(--vp-c-brand-soft).
-  color: var(--vp-c-brand-1).
-  text-transform: uppercase.
-  letter-spacing: 0.03em.
-}
+   font-size: 9px;   font-family: var(--font-mono);   font-weight: 500;   padding: 2px 6px;   border-radius: 3px;   background: var(--vp-c-brand-soft);   color: var(--vp-c-brand-1);   text-transform: uppercase;   letter-spacing: 0.03em;}
 
 .no-commands {
-  display: flex.
-  flex-direction: column.
-  align-items: center.
-  justify-content: center.
-  padding: 48px 24px.
-  text-align: center.
-}
+   display: flex;   flex-direction: column;   align-items: center;   justify-content: center;   padding: 48px 24px;   text-align: center;}
 
 .no-commands-icon {
-  color: var(--vp-c-text-3).
-  margin-bottom: 16px.
-  opacity: 0.5.
-}
+   color: var(--vp-c-text-3);   margin-bottom: 16px;   opacity: 0.5;}
 
 .no-commands-text {
-  font-size: 14px.
-  color: var(--vp-c-text-2).
-  margin: 0 0 8px.
-  line-height: 1.5.
-}
+   font-size: 14px;   color: var(--vp-c-text-2);   margin: 0 0 8px;   line-height: 1.5;}
 
 .no-commands-text strong {
-  color: var(--vp-c-brand-1).
-}
+   color: var(--vp-c-brand-1);}
 
 /* Mobile */
 @media (max-width: 640px) {
   .command-item {
-    padding: 12px.
-  }
+     padding: 12px;  }
   
   .command-title {
-    font-size: 12px.
-  }
+     font-size: 12px;  }
   
   .command-description {
-    font-size: 10px.
-  }
+     font-size: 10px;  }
 }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .command-item {
-    transition: none.
-  }
+     transition: none;  }
 }
 </style>

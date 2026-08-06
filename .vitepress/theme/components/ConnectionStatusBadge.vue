@@ -1,8 +1,5 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useRoute } from 'vitepress'
-
-const route = useRoute()
 
 const status = ref<'connected' | 'offline' | 'demo'>('connected')
 const lastCheck = ref<Date | null>(null)
@@ -51,16 +48,18 @@ onMounted(() => {
     status.value = 'demo'
   }
   
+  // Listen for demo toggles from command palette / banner
+  const onDemoToggle = () => {
+    status.value = status.value === 'demo' ? 'connected' : 'demo'
+  }
+  window.addEventListener('openidentity:toggle-demo', onDemoToggle)
+  
   // Periodic health checks
   const interval = setInterval(checkConnection, 60000)
   
-  // Listen for language changes
-  window.addEventListener('axiomid:language-changed', () => {
-    // Re-render with new language
-  })
-  
   onUnmounted(() => {
     clearInterval(interval)
+    window.removeEventListener('openidentity:toggle-demo', onDemoToggle)
   })
 })
 

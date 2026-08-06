@@ -1,11 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
 
 const props = defineProps({
   show: Boolean
 })
-
-defineEmits(['update:show'])
 
 const emit = defineEmits(['update:show'])
 
@@ -157,7 +155,7 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <form @submit.prevent="handleSubmit" class="modal-form">
+        <form @submit.prevent="handleSubmit" class="modal-form" id="create-form">
           <div v-show="step.value === 1" class="step-content">
             <h3>Project Details</h3>
             <p class="step-description">Tell us about your project</p>

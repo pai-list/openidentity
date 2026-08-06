@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onErrorCaptured } from 'vue'
 
 const emits = defineEmits(['error', 'retry', 'reset'])
@@ -6,6 +6,13 @@ const emits = defineEmits(['error', 'retry', 'reset'])
 const hasError = ref(false)
 const error = ref<Error | null>(null)
 const errorInfo = ref<string>('')
+const pageUrl = ref('')
+const errorTime = ref('')
+
+onMounted(() => {
+  pageUrl.value = window.location.href
+  errorTime.value = new Date().toISOString()
+})
 
 function reset() {
   hasError.value = false
@@ -35,7 +42,7 @@ function reportError() {
   )
   
   window.open(
-    `https://github.com/pai-universe/openidentity/issues/new?title=Error%20Report&body=${issueBody}`,
+    `https://github.com/pai-list/openidentity.md/issues/new?title=Error%20Report&body=${issueBody}`,
     '_blank'
   )
 }
@@ -110,11 +117,11 @@ onErrorCaptured((err, instance, info) => {
             </div>
             <div class="detail-row">
               <span class="detail-label">URL:</span>
-              <code class="detail-value">{{ window.location.href }}</code>
+              <code class="detail-value">{{ pageUrl }}</code>
             </div>
             <div class="detail-row">
               <span class="detail-label">Time:</span>
-              <code class="detail-value">{{ new Date().toISOString() }}</code>
+              <code class="detail-value">{{ errorTime }}</code>
             </div>
           </div>
         </details>
@@ -141,7 +148,7 @@ onErrorCaptured((err, instance, info) => {
           
           <button class="error-btn error-btn-tertiary" @click="copyError">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" rx="2" />
+              <rect x="9" y="9" width="13" height="13" rx="2" />
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
             </svg>
             Copy Error

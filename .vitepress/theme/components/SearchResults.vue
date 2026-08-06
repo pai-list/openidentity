@@ -1,6 +1,7 @@
-<script setup>
-import { ref, computed, onMounted } from 'vue'
+<script setup lang="ts">
+import { computed } from 'vue'
 import { useData } from 'vitepress'
+import { highlightMatch } from '../lib/search'
 
 const props = defineProps({
   query: { type: String, default: '' }
@@ -57,16 +58,6 @@ const results = computed(() => {
   return scoredResults
 })
 
-function highlightMatch(text: string, term: string): string {
-  if (!term.trim()) return text
-  const regex = new RegExp(`(${escapeRegExp(term)})`, 'gi')
-  return text.replace(regex, '<mark>$1</mark>')
-}
-
-function escapeRegExp(string: string): string {
-  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
 function navigateTo(path: string) {
   window.location.href = path
 }
@@ -103,7 +94,6 @@ function navigateTo(path: string) {
           
           <div class="result-meta">
             <span class="result-path">{{ result.page.relativePath }}</span>
-            <span class="result-score" v-show="false">{{ result.score }}</span>
           </div>
           
           <div class="result-matched-fields" v-if="result.matchedFields.length">

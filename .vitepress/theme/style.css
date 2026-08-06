@@ -3,13 +3,7 @@
   --vp-c-brand-2: #00b896;
   --vp-c-brand-3: #00a894;
   --vp-c-brand-soft: #00d4aa1a;
-}
-
-:root {
-  --vp-c-brand-1: #00d4aa;
-  --vp-c-brand-2: #00b896;
-  --vp-c-brand-3: #00a894;
-  --vp-c-brand-soft: #00d4aa1a;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .vp-doc h1, .vp-doc h2, .vp-doc h3 {

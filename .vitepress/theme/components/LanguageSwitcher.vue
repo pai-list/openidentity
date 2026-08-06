@@ -1,6 +1,5 @@
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { useData } from 'vitepress'
 
 const props = defineProps({
   variant: { type: String, default: 'pills' },
@@ -12,8 +11,6 @@ const props = defineProps({
 
 const emits = defineEmits(['change'])
 
-const { site, localeIndex, locales } = useData()
-
 const languages = [
   { code: 'en', name: 'English', nativeName: 'English', flag: '🇺🇸', dir: 'ltr', locale: 'en-US' },
   { code: 'ar', name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦', dir: 'rtl', locale: 'ar-SA' },
@@ -21,6 +18,7 @@ const languages = [
 ]
 
 const currentLang = computed(() => {
+  if (typeof window === 'undefined') return languages[0]
   const path = window.location.pathname
   for (const lang of languages) {
     if (path.startsWith(`/${lang.code}/`) || (lang.code === 'en' && !path.match(/^\/(ar|zh)\//))) {
@@ -61,6 +59,21 @@ function toggleDropdown() {
 
 function closeDropdown() {
   isOpen.value = false
+}
+
+function handleDropdownKeydown(e: KeyboardEvent) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    toggleDropdown()
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    isOpen.value = true
+  }
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    closeDropdown()
+  }
 }
 
 function handleKeydown(e: KeyboardEvent, langCode: string) {
@@ -276,18 +289,6 @@ function handleClickOutside(event: MouseEvent) {
   </div>
 </template>
 
-<script>
-function handleDropdownKeydown(e: KeyboardEvent) {
-  if (e.key === 'Enter' || e.key === ' ') {
-    e.preventDefault()
-    this.isOpen = !this.isOpen
-  }
-  if (e.key === 'ArrowDown') {
-    e.preventDefault()
-    this.isOpen = true
-  }
-}
-</script>
 
 <style scoped>
 .language-switcher-container {
@@ -362,67 +363,36 @@ function handleDropdownKeydown(e: KeyboardEvent) {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border-radius: 10px.
-  font-size: 13px.
-  font-family: var(--font-mono).
-  background: rgba(255, 255, 255, 0.03).
-  border: 1px solid rgba(255, 255, 255, 0.05).
-  color: var(--vp-c-text-2).
-  cursor: pointer.
-  transition: all 0.2s.
-  white-space: nowrap.
-}
+   border-radius: 10px;   font-size: 13px;   font-family: var(--font-mono);   background: rgba(255, 255, 255, 0.03);   border: 1px solid rgba(255, 255, 255, 0.05);   color: var(--vp-c-text-2);   cursor: pointer;   transition: all 0.2s;   white-space: nowrap;}
 
 .minimal-trigger:hover,
 .default-trigger:hover {
-  background: rgba(255, 255, 255, 0.08).
-  border-color: rgba(255, 255, 255, 0.15).
-  color: var(--vp-c-text-1).
-}
+   background: rgba(255, 255, 255, 0.08);   border-color: rgba(255, 255, 255, 0.15);   color: var(--vp-c-text-1);}
 
 .minimal-trigger:focus-visible,
 .default-trigger:focus-visible {
-  outline: none.
-  box-shadow: 0 0 0 2px var(--vp-c-brand-1).
-}
+   outline: none;   box-shadow: 0 0 0 2px var(--vp-c-brand-1);}
 
 .trigger-flag {
-  font-size: 16px.
-}
+   font-size: 16px;}
 
 .trigger-name {
-  font-weight: 500.
-}
+   font-weight: 500;}
 
 .trigger-code {
-  font-size: 10px.
-  color: var(--vp-c-text-3).
-  text-transform: uppercase.
-}
+   font-size: 10px;   color: var(--vp-c-text-3);   text-transform: uppercase;}
 
 .trigger-arrow {
-  width: 14px.
-  height: 14px.
-  color: var(--vp-c-text-3).
-  transition: transform 0.2s.
-  flex-shrink: 0.
-}
+   width: 14px;   height: 14px;   color: var(--vp-c-text-3);   transition: transform 0.2s;   flex-shrink: 0;}
 
 .minimal-trigger[aria-expanded="true"] .trigger-arrow,
 .default-trigger[aria-expanded="true"] .trigger-arrow {
-  transform: rotate(180deg).
-}
+   transform: rotate(180deg);}
 
 /* ─── Dropdowns ─── */
 .minimal-dropdown,
 .default-dropdown {
-  position: absolute.
-  top: calc(100% + 8px).
-  right: 0.
-  min-width: 200px.
-  z-index: 200.
-  animation: dropdownIn 0.2s ease-out.
-}
+   position: absolute;   top: calc(100% + 8px);   right: 0;   min-width: 200px;   z-index: 200;   animation: dropdownIn 0.2s ease-out;}
 
 @keyframes dropdownIn {
   from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
@@ -430,118 +400,60 @@ function handleDropdownKeydown(e: KeyboardEvent) {
 }
 
 .dropdown-item {
-  display: flex.
-  align-items: center.
-  justify-content: space-between.
-  width: 100%.
-  padding: 10px 14px.
-  border-radius: 8px.
-  font-size: 13px.
-  font-family: var(--font-mono).
-  background: transparent.
-  border: none.
-  cursor: pointer.
-  transition: all 0.15s.
-  text-align: left.
-}
+   display: flex;   align-items: center;   justify-content: space-between;   width: 100%;   padding: 10px 14px;   border-radius: 8px;   font-size: 13px;   font-family: var(--font-mono);   background: transparent;   border: none;   cursor: pointer;   transition: all 0.15s;   text-align: left;}
 
 .dropdown-item:hover {
-  background: var(--vp-c-brand-soft).
-  color: var(--vp-c-brand-1).
-}
+   background: var(--vp-c-brand-soft);   color: var(--vp-c-brand-1);}
 
 .dropdown-item.active {
-  background: var(--vp-c-brand-soft).
-  color: var(--vp-c-brand-1).
-}
+   background: var(--vp-c-brand-soft);   color: var(--vp-c-brand-1);}
 
 .item-flag {
-  font-size: 16px.
-}
+   font-size: 16px;}
 
 .item-name {
-  font-weight: 500.
-}
+   font-weight: 500;}
 
 .item-code {
-  font-size: 10px.
-  color: var(--vp-c-text-3).
-  text-transform: uppercase.
-}
+   font-size: 10px;   color: var(--vp-c-text-3);   text-transform: uppercase;}
 
 .item-check {
-  color: var(--vp-c-brand-1).
-  flex-shrink: 0.
-}
+   color: var(--vp-c-brand-1);   flex-shrink: 0;}
 
 /* ─── Agent Variant ─── */
 .agent-container {
-  display: inline-flex.
-  align-items: center.
-  gap: 8px.
-}
+   display: inline-flex;   align-items: center;   gap: 8px;}
 
 .agent-label {
-  font-size: 10px.
-  font-family: var(--font-mono).
-  color: var(--vp-c-text-3).
-  text-transform: uppercase.
-  letter-spacing: 0.1em.
-}
+   font-size: 10px;   font-family: var(--font-mono);   color: var(--vp-c-text-3);   text-transform: uppercase;   letter-spacing: 0.1em;}
 
 .agent-select {
-  appearance: none.
-  background: rgba(255, 255, 255, 0.03).
-  border: 1px solid rgba(255, 255, 255, 0.05).
-  border-radius: 8px.
-  padding: 6px 12px.
-  font-size: 12px.
-  font-family: var(--font-mono).
-  color: var(--vp-c-text-1).
-  cursor: pointer.
-  transition: all 0.2s.
-}
+   appearance: none;   background: rgba(255, 255, 255, 0.03);   border: 1px solid rgba(255, 255, 255, 0.05);   border-radius: 8px;   padding: 6px 12px;   font-size: 12px;   font-family: var(--font-mono);   color: var(--vp-c-text-1);   cursor: pointer;   transition: all 0.2s;}
 
 .agent-select:focus-visible {
-  outline: none.
-  box-shadow: 0 0 0 2px var(--vp-c-brand-1).
-  border-color: var(--vp-c-brand-1).
-}
+   outline: none;   box-shadow: 0 0 0 2px var(--vp-c-brand-1);   border-color: var(--vp-c-brand-1);}
 
 .agent-api-indicator {
-  font-size: 12px.
-  color: var(--vp-c-brand-1).
-  opacity: 0.5.
-  cursor: help.
-}
+   font-size: 12px;   color: var(--vp-c-brand-1);   opacity: 0.5;   cursor: help;}
 
 /* ─── Animations ─── */
 .language-dropdown-enter-active,
 .language-dropdown-leave-active {
-  transition: all 0.15s ease.
-}
+   transition: all 0.15s ease;}
 
 .language-dropdown-enter-from,
 .language-dropdown-leave-to {
-  opacity: 0.
-  transform: translateY(-8px).
-}
+   opacity: 0;   transform: translateY(-8px);}
 
 /* ─── Focus Visible ─── */
 *:focus-visible {
-  outline: none.
-  box-shadow: 0 0 0 3px var(--vp-c-brand-1).
-  border-radius: 4px.
-}
+   outline: none;   box-shadow: 0 0 0 3px var(--vp-c-brand-1);   border-radius: 4px;}
 
 /* ─── Reduced Motion ─── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important.
-    animation-iteration-count: 1 !important.
-    transition-duration: 0.01ms !important.
-  }
+     animation-duration: 0.01ms !important;     animation-iteration-count: 1 !important;     transition-duration: 0.01ms !important;  }
 }
 </style>
