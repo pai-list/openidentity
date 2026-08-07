@@ -19,8 +19,9 @@ export default defineConfig({
       { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
       { text: 'API Reference', link: '/reference/api-reference', activeMatch: '/reference/' },
       { text: 'Guides', link: '/guide/guides/quickstart', activeMatch: '/guide/guides/' },
+      { text: 'Spec & Schema', link: '/spec/openidentity-v0.1', activeMatch: '/spec/|/schema/' },
       { text: 'Changelog', link: '/changelog' },
-      { text: 'GitHub', link: 'https://github.com/pai-list/openidentity.md' },
+      { text: 'GitHub', link: 'https://github.com/pai-list/openidentity' },
     ],
     sidebar: {
       '/guide/': [
@@ -81,13 +82,30 @@ export default defineConfig({
         { text: 'Errors', link: '/reference/errors' },
         { text: 'Rate Limits', link: '/reference/rate-limits' },
       ],
+      '/spec/': [
+        {
+          text: 'OpenIdentity Specification',
+          items: [
+            { text: 'v0.1 Specification', link: '/spec/openidentity-v0.1' },
+            { text: 'Changelog', link: '/changelog' },
+          ],
+        },
+      ],
+      '/schema/': [
+        {
+          text: 'Schemas',
+          items: [
+            { text: 'OpenIdentity Schema', link: '/schema/openidentity.schema.json' },
+          ],
+        },
+      ],
     },
     editLink: {
-      pattern: 'https://github.com/pai-list/openidentity.md/edit/main/docs/:path',
+      pattern: 'https://github.com/pai-list/openidentity/edit/main/docs/:path',
       text: 'Edit this page on GitHub',
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/pai-list/openidentity.md' },
+      { icon: 'github', link: 'https://github.com/pai-list/openidentity' },
       { icon: 'discord', link: 'https://discord.gg/pai-universe' },
       { icon: 'twitter', link: 'https://twitter.com/pai_universe' },
     ],
